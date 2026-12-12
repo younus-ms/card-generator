@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مولد كروت الشحن الموحّد | CardGen Unified</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="boot" class="boot">
+  <div class="boot-card">
+    <div class="brand-mark">CG</div>
+    <p id="boot-text">…</p>
+  </div>
+</div>
+
+<!-- ======================= LOCK / SETUP ======================= -->
+<section id="lock-screen" class="lock-screen" hidden>
+  <div class="lock-card">
+    <div class="lock-head">
+      <div class="brand-mark">CG</div>
+      <div>
+        <h1 data-i18n="app.title">مولد كروت الشحن الموحّد</h1>
+        <p class="muted" data-i18n="app.subtitle">يعمل بدون إنترنت · خزنة مشفّرة على جهازك</p>
+      </div>
+      <button id="lock-lang" class="ghost small" type="button">EN</button>
+    </div>
+
+    <form id="lock-form" autocomplete="off">
+      <label class="field">
+        <span data-i18n="lock.password">كلمة السر</span>
+        <input type="password" id="lock-password" autocomplete="current-password" required minlength="8">
+      </label>
+
+      <label class="field" id="confirm-wrap" hidden>
+        <span data-i18n="lock.confirm">تأكيد كلمة السر</span>
+        <input type="password" id="lock-confirm" autocomplete="new-password" minlength="8">
+      </label>
+
+      <label class="field" id="lang-wrap" hidden>
+        <span data-i18n="settings.defaultLang">اللغة الافتراضية</span>
+        <select id="lock-default-lang">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+
+      <p id="lock-error" class="error" role="alert"></p>
+      <p id="lock-hint" class="hint" data-i18n="lock.hint">أول تشغيل: اختر كلمة سر من 8 حروف أو أكتر. لو نسيتها مش هتقدر تسترجع الأكواد.</p>
+      <button type="submit" class="primary" id="lock-submit" data-i18n="lock.unlock">فتح الخزنة</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============================ APP ============================ -->
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-mark small">CG</div>
+      <div>
+        <strong data-i18n="app.title">مولد كروت الشحن الموحّد</strong>
+        <span class="muted tiny" id="vault-state"></span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="lang-toggle" class="ghost small" type="button">EN</button>
+      <button id="btn-lock" class="ghost small" type="button" data-i18n="nav.lock">قفل</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="batches" data-i18n="nav.batches">الدفعات</button>
+    <button class="tab" data-tab="products" data-i18n="nav.products">المشاريع والمفاتيح</button>
+    <button class="tab" data-tab="verify" data-i18n="nav.verify">التحقق من كارت</button>
+    <button class="tab" data-tab="logs" data-i18n="nav.logs">السجلات</button>
+    <button class="tab" data-tab="settings" data-i18n="nav.settings">الإعدادات</button>
+  </nav>
+
+  <main>
+    <!-- ---------------- batches ---------------- -->
+    <section class="tab-panel active" id="panel-batches">
+      <div id="batch-list-view">
+        <div class="panel-head">
+          <div>
+            <h2 data-i18n="batches.title">الدفعات</h2>
+            <p class="muted small" data-i18n="batches.subtitle">كل دفعة بتتولّد مرة واحدة، والأكواد بتظهر وقت الإنشاء بس.</p>
+          </div>
+          <button class="primary" id="btn-new-batch" data-i18n="batches.new">دفعة جديدة</button>
+        </div>
+        <div class="stats" id="stats-row"></div>
+        <div class="table-wrap">
+          <table class="table" id="batch-table">
+            <thead>
+              <tr>
+                <th data-i18n="batches.col.batch">الدفعة</th>
+                <th data-i18n="batches.col.product">المشروع</th>
+                <th data-i18n="batches.col.count">العدد</th>
+                <th data-i18n="batches.col.value">القيمة</th>
+                <th data-i18n="batches.col.status">الحالة</th>
+                <th data-i18n="batches.col.created">التاريخ</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="batch-detail-view" hidden>
+        <button class="ghost small back" id="btn-back" data-i18n="common.back">رجوع</button>
+        <div class="panel-head">
+          <div>
+            <h2 id="detail-title"></h2>
+            <p class="muted small" id="detail-sub"></p>
+          </div>
+          <div class="head-actions" id="detail-actions"></div>
+        </div>
+        <div id="codes-warning"></div>
+        <div id="detail-body"></div>
+      </div>
+    </section>
+
+    <!-- ---------------- products ---------------- -->
+    <section class="tab-panel" id="panel-products">
+      <div class="panel-head">
+        <div>
+          <h2 data-i18n="products.title">المشاريع والمفاتيح</h2>
+          <p class="muted small" data-i18n="products.subtitle">كل مشروع له مفتاح توقيع مستقل، فلو مفتاح اتسرّب المشروع ده بس يتأثر.</p>
+        </div>
+        <button class="primary" id="btn-new-product" data-i18n="products.add">إضافة مشروع</button>
+      </div>
+      <div id="product-cards" class="product-grid"></div>
+    </section>
+
+    <!-- ---------------- verify ---------------- -->
+    <section class="tab-panel" id="panel-verify">
+      <div class="panel-head">
+        <div>
+          <h2 data-i18n="verify.title">التحقق من كارت</h2>
+          <p class="muted small" data-i18n="verify.subtitle">الصق كود الكارت للتأكد إنه من دفعة حقيقية، وتعرف حالته وقيمته.</p>
+        </div>
+      </div>
+      <div class="verify-box">
+        <textarea id="verify-input" rows="3" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"></textarea>
+        <div class="row-actions">
+          <button class="primary" id="btn-verify" data-i18n="verify.check">تحقق</button>
+          <button class="ghost" id="btn-verify-clear" data-i18n="common.clear">مسح</button>
+        </div>
+        <div id="verify-result"></div>
+      </div>
+    </section>
+
+    <!-- ---------------- logs ---------------- -->
+    <section class="tab-panel" id="panel-logs">
+      <div class="panel-head">
+        <div>
+          <h2 data-i18n="logs.title">السجلات التفصيلية</h2>
+          <p class="muted small" data-i18n="logs.subtitle">كل حدث بيتسجّل بسلسلة بصمات، فأي تعديل في اللوج بيبان.</p>
+        </div>
+        <div class="head-actions">
+          <button class="ghost small" id="btn-log-integrity" data-i18n="logs.integrity">فحص سلامة اللوج</button>
+          <button class="ghost small" id="btn-log-jsonl" data-i18n="logs.exportJsonl">تصدير JSONL</button>
+          <button class="ghost small" id="btn-log-csv" data-i18n="logs.exportCsv">تصدير CSV</button>
+        </div>
+      </div>
+      <div class="filters">
+        <label><span data-i18n="logs.from">من</span><input type="date" id="log-from"></label>
+        <label><span data-i18n="logs.to">إلى</span><input type="date" id="log-to"></label>
+        <label><span data-i18n="logs.level">المستوى</span>
+          <select id="log-level">
+            <option value="all" data-i18n="common.all">الكل</option>
+            <option value="info">info</option>
+            <option value="warn">warn</option>
+            <option value="error">error</option>
+          </select>
+        </label>
+        <label><span data-i18n="logs.category">التصنيف</span>
+          <select id="log-category">
+            <option value="all" data-i18n="common.all">الكل</option>
+            <option value="vault">vault</option>
+            <option value="auth">auth</option>
+            <option value="session">session</option>
+            <option value="batch">batch</option>
+            <option value="card">card</option>
+            <option value="export">export</option>
+            <option value="product">product</option>
+            <option value="verify">verify</option>
+            <option value="settings">settings</option>
+            <option value="log">log</option>
+          </select>
+        </label>
+        <label class="grow"><span data-i18n="logs.search">بحث</span><input type="search" id="log-q"></label>
+        <button class="ghost small" id="btn-log-refresh" data-i18n="common.refresh">تحديث</button>
+      </div>
+      <p class="muted small" id="log-count"></p>
+      <div class="table-wrap">
+        <table class="table compact" id="log-table">
+          <thead>
+            <tr>
+              <th data-i18n="logs.col.time">الوقت</th>
+              <th data-i18n="logs.col.level">المستوى</th>
+              <th data-i18n="logs.col.action">الحدث</th>
+              <th data-i18n="logs.col.details">التفاصيل</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------------- settings ---------------- -->
+    <section class="tab-panel" id="panel-settings">
+      <div class="panel-head"><h2 data-i18n="settings.title">الإعدادات</h2></div>
+      <div class="settings-grid">
+        <div class="card">
+          <h3 data-i18n="settings.general">عام</h3>
+          <label class="field">
+            <span data-i18n="settings.defaultLang">اللغة الافتراضية</span>
+            <select id="set-lang"><option value="ar">العربية</option><option value="en">English</option></select>
+          </label>
+          <label class="field">
+            <span data-i18n="settings.autoLock">القفل التلقائي بعد (دقائق)</span>
+            <input type="number" id="set-autolock" min="1" max="240">
+          </label>
+          <label class="field">
+            <span data-i18n="settings.operator">اسم المسؤول (يظهر في اللوج)</span>
+            <input type="text" id="set-operator" maxlength="80">
+          </label>
+          <button class="primary" id="btn-save-settings" data-i18n="common.save">حفظ</button>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="settings.security">الأمان</h3>
+          <label class="field"><span data-i18n="settings.oldPassword">كلمة السر الحالية</span><input type="password" id="pw-old" autocomplete="current-password"></label>
+          <label class="field"><span data-i18n="settings.newPassword">كلمة السر الجديدة (8 حروف على الأقل)</span><input type="password" id="pw-new" autocomplete="new-password"></label>
+          <button class="primary" id="btn-change-password" data-i18n="settings.changePassword">تغيير كلمة السر</button>
+          <hr>
+          <p class="muted small" data-i18n="settings.backupHint">خد نسخة من الخزنة واحتفظ بيها في مكان تاني. من غير كلمة السر مفيش استرجاع.</p>
+          <button class="ghost" id="btn-backup" data-i18n="settings.backup">تحميل نسخة من الخزنة</button>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="settings.about">عن البرنامج</h3>
+          <p class="small" id="about-text"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root" class="toast-root"></div>
+<div id="print-area" class="print-area"></div>
+
+<script src="i18n.js"></script>
+<script src="qr.js"></script>
+<script src="zip-client.js"></script>
+<script src="card-render.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
