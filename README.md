@@ -54,7 +54,7 @@ npm test                    # 40 اختبار
 
 ### الملفات الجاهزة على Drive
 
-https://drive.google.com/drive/folders/1FdMw-cCvz7b4AtrEDPT7D8s9dhYMkQH5
+Packaged builds and binaries are available from the project owner.
 
 - `CardGen-Unified-v2.0.zip` نسخة كاملة
 
@@ -110,6 +110,6 @@ Not tested (as stated in `SUMMARY-AR.md`):
 
 ### Files on Drive
 
-https://drive.google.com/drive/folders/1FdMw-cCvz7b4AtrEDPT7D8s9dhYMkQH5
+Packaged builds and binaries are available from the project owner.
 
 - `CardGen-Unified-v2.0.zip`: the full build
